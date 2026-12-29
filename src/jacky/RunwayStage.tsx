@@ -129,7 +129,7 @@ export function VideoLayer({ look, layer, isCurrent, paused, rate, onOpen, stage
         {/* Still shown underneath the film while it buffers or seeks: the video
             element paints transparent until it has a frame, so the poster fills
             the gap instead of leaving an empty white stage. */}
-        {layer.ageMs >= 1000 ? <img className="jr-vposter" src={look.videoPosterUrl} alt="" aria-hidden="true" draggable={false} /> : null}
+        {layer.ageMs >= 1000 ? <img className="jr-vposter" src={look.videoPosterUrl} alt="" aria-hidden="true" draggable={false} fetchPriority="high" decoding="sync" /> : null}
         <video ref={ref} className="jr-video" src={look.videoUrl} muted playsInline preload="auto" disablePictureInPicture />
       </button>
     </div>
