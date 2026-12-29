@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fei212304-hue.github.io/JACKY-RUNWAY/sitemap.xml

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FILTERS, LOOKS, countForFilter, findProduct, formatPrice, lookTotal, looksForFilter } from "./looks";
 import { addLine, addWholeLook, cartCount, cartTotal, changeQty, lineKey, removeLine, sanitizeCart } from "./cart";
 import { HANDOFF_MS, HANDOFF_RATIO, LOOK_DURATION_MS, START_AGE_MS, advanceRelayClock, getRelayFrame, motionFor, timeForLook } from "./relay";
+import { getStageFrame, startTimeForLook } from "./timeline";
 
 describe("JACKY RUNWAY · collection data", () => {
   it("contains four looks, each with four distinct retail pieces", () => {
@@ -17,8 +18,14 @@ describe("JACKY RUNWAY · collection data", () => {
   });
 
   it("matches the reference titles and category rhythm", () => {
-    expect(LOOKS.map((look) => look.title)).toEqual(["Gilded in Bloom", "Emerald in the Air", "Crimson Nocturne", "A Study in Ink"]);
+    expect(LOOKS.map((look) => look.title)).toEqual([
+      "A gilded gesture",
+      "Emerald in the air",
+      "The scarlet hour",
+      "A study in ink",
+    ]);
     expect(LOOKS.map((look) => look.category)).toEqual(["EVENING", "OUTERWEAR", "EVENING", "TAILORING"]);
+    expect(LOOKS.every((look) => look.videoUrl === `./videos/${look.id}.webm`)).toBe(true);
     expect(FILTERS).toEqual(["ALL", "OUTERWEAR", "EVENING", "TAILORING", "CASUAL"]);
     expect(FILTERS.map((filter) => countForFilter(LOOKS, filter))).toEqual([4, 1, 2, 1, 0]);
     expect(looksForFilter(LOOKS, "EVENING").map((look) => look.index)).toEqual([1, 3]);
@@ -26,8 +33,8 @@ describe("JACKY RUNWAY · collection data", () => {
   });
 
   it("calculates whole-look totals dynamically from the pieces", () => {
-    expect(LOOKS.map(lookTotal)).toEqual([8960, 2560, 7840, 7460]);
-    expect(formatPrice(8960)).toBe("¥8,960");
+    expect(LOOKS.map(lookTotal)).toEqual([10980, 8560, 9670, 8660]);
+    expect(formatPrice(10980)).toBe("¥10,980");
     const look = LOOKS[0];
     expect(lookTotal(look)).toBe(look.pieces.reduce((sum, piece) => sum + piece.price, 0));
   });
@@ -35,7 +42,7 @@ describe("JACKY RUNWAY · collection data", () => {
   it("maps every thumbnail to its own look and finds products by id", () => {
     expect(LOOKS[0].pieces[0].thumbnail).toBe("./jacky/products/look-01/piece-01.webp");
     expect(LOOKS[3].pieces[3].thumbnail).toBe("./jacky/products/look-04/piece-04.webp");
-    expect(findProduct("look-02", "look-02-piece-03")?.piece.name).toBe("Onyx Shutter Sunglasses");
+    expect(findProduct("look-02", "look-02-piece-03")?.piece.name).toBe("The amber tassel charm");
     expect(findProduct("look-02", "missing")).toBeNull();
   });
 });
@@ -55,7 +62,7 @@ describe("JACKY RUNWAY · cart", () => {
     const picked = { [blue.pieces[0].id]: "L", [blue.pieces[1].id]: "ONE SIZE" };
     const whole = addWholeLook([], blue, picked);
     expect(whole).toHaveLength(4);
-    expect(cartTotal(whole)).toBe(2560);
+    expect(cartTotal(whole)).toBe(8560);
     expect(whole.find((line) => line.pieceId === blue.pieces[0].id)?.size).toBe("L");
     expect(addWholeLook(whole, blue, picked)).toBe(whole);
   });
@@ -67,7 +74,7 @@ describe("JACKY RUNWAY · cart", () => {
     cart = changeQty(cart, key, 1);
     expect(cart.find((line) => line.key === key)?.qty).toBe(2);
     expect(cartCount(cart)).toBe(5);
-    expect(cartTotal(cart)).toBe(2560 + 1880);
+    expect(cartTotal(cart)).toBe(8560 + 4800);
     cart = changeQty(cart, key, -99);
     expect(cart).toHaveLength(3);
     expect(removeLine(cart, cart[0].key)).toHaveLength(2);
@@ -206,5 +213,81 @@ describe("JACKY RUNWAY · double-layer relay", () => {
     expect(rate).toBeGreaterThan(0.96);
     expect(advanceRelayClock(100, -50, 1, false).elapsedMs).toBe(100);
     expect(advanceRelayClock(100, 500, 1, false).elapsedMs).toBe(220); // clamp big tab-switch frames
+  });
+});
+
+describe("JACKY RUNWAY · stage timeline", () => {
+  const durations = [12_000, 12_000, 12_000, 12_000];
+
+  it("hands over at 75% and keeps the old layer until its own duration ends", () => {
+    const before = getStageFrame(8_999, durations);
+    expect(before.currentIndex).toBe(0);
+    expect(before.layers).toHaveLength(1);
+
+    const at = getStageFrame(9_000, durations);
+    expect(at.currentIndex).toBe(1);
+    expect(at.layers).toHaveLength(2);
+    const [previous, next] = at.layers;
+    expect(previous).toMatchObject({ index: 0, phase: "exiting", opacity: 1, zIndex: 1 });
+    expect(next).toMatchObject({ index: 1, phase: "entering", opacity: 0, zIndex: 2 });
+
+    const mid = getStageFrame(10_400, durations);
+    expect(mid.layers.map((layer) => layer.index)).toEqual([0, 1]);
+    expect(mid.layers[0].opacity).toBeGreaterThan(0.4);
+    expect(mid.layers[0].opacity).toBeLessThan(1);
+
+    const after = getStageFrame(12_001, durations);
+    expect(after.currentIndex).toBe(1);
+    expect(after.layers).toHaveLength(1);
+    expect(after.layers[0].index).toBe(1);
+  });
+
+  it("stays within two layers and cycles all four looks", () => {
+    for (let t = 0; t < 70_000; t += 250) {
+      const frame = getStageFrame(t, durations);
+      expect(frame.layers.length).toBeGreaterThanOrEqual(1);
+      expect(frame.layers.length).toBeLessThanOrEqual(2);
+      expect(frame.layers.every((layer) => layer.opacity >= 0 && layer.opacity <= 1)).toBe(true);
+      expect(frame.layers.every((layer) => layer.x === 0)).toBe(true);
+    }
+    expect([0, 1, 2, 3, 4].map((i) => getStageFrame(i * 9_000, durations).currentIndex)).toEqual([0, 1, 2, 3, 0]);
+  });
+
+  it("respects each video's real duration when they differ", () => {
+    const mixed = [10_000, 14_000, 12_000];
+    expect(getStageFrame(7_499, mixed).currentIndex).toBe(0);
+    expect(getStageFrame(7_500, mixed).currentIndex).toBe(1);
+    expect(getStageFrame(14_000, mixed).currentIndex).toBe(1);
+    expect(getStageFrame(18_000, mixed).currentIndex).toBe(2); // 7.5s + 10.5s
+    // 7.5s + 10.5s: Look 01 leaves once its own 10s are over, Look 02 stays on stage
+    expect(getStageFrame(9_999, mixed).layers.map((layer) => layer.index)).toEqual([0, 1]);
+    expect(getStageFrame(10_000, mixed).layers.map((layer) => layer.index)).toEqual([1]);
+    // at 17.9s Look 03 is about to take over, at 18s Look 02 hands it the column
+    expect(getStageFrame(17_999, mixed).currentIndex).toBe(1);
+    expect(getStageFrame(18_000, mixed).currentIndex).toBe(2);
+    expect(getStageFrame(18_000, mixed).layers.map((layer) => layer.index)).toEqual([1, 2]);
+  });
+
+  it("startTimeForLook brings the chosen look on stage at the pre-roll age", () => {
+    const at = getStageFrame(startTimeForLook(2, durations), durations, { startAgeMs: 3_000 });
+    expect(at.currentIndex).toBe(2);
+    expect(at.currentAgeMs).toBeCloseTo(3_000, 3);
+    for (let i = 0; i < 4; i += 1) {
+      const frame = getStageFrame(startTimeForLook(i, durations), durations);
+      expect(frame.currentIndex).toBe(i);
+    }
+  });
+
+  it("keeps a single filtered look pinned and slides only in turntable fallback", () => {
+    for (let t = 0; t < 25_000; t += 800) {
+      const frame = getStageFrame(t, [11_000], { slide: true, startAgeMs: 6_200 });
+      expect(frame.currentIndex).toBe(0);
+      expect(frame.layers).toHaveLength(1);
+      expect(frame.layers[0].x).toBe(0);
+    }
+    const sliding = getStageFrame(9_500, [11_000, 11_000], { slide: true });
+    expect(sliding.layers).toHaveLength(2);
+    expect(sliding.layers[0].x).toBeLessThan(0);
+    expect(sliding.layers[1].x).toBeGreaterThan(0);
   });
 });

@@ -1,8 +1,6 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -40,7 +38,7 @@ jobs:
       - name: Upload build preview
         uses: actions/upload-artifact@v4
         with:
-          name: open-runway-dist
+          name: jacky-runway-dist
           path: dist
           retention-days: 7
           if-no-files-found: error

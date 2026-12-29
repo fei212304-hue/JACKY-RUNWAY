@@ -133,7 +133,7 @@ export function startStaticServer({ port = 4173, host = "127.0.0.1", quiet = fal
       const actualPort = typeof address === "object" && address ? address.port : port;
       const url = `http://${host}:${actualPort}`;
       if (!quiet) {
-        console.log(`Open Runway preview → ${url}`);
+        console.log(`JACKY RUNWAY preview → ${url}`);
         console.log(`Serving ${distRoot}`);
       }
       resolveStart({

@@ -1,9 +1,14 @@
 {
-  "name": "open-runway",
+  "name": "jacky-runway",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "开源秀场 Open Runway — 把大学生的 GitHub 仓库送上连续走秀舞台的本地优先网页",
+  "description": "JACKY RUNWAY — Motion to Wardrobe · SS 2026. A pure-white continuous runway (four AI walk films) that freezes on click so you can shop the look.",
+  "homepage": "https://fei212304-hue.github.io/JACKY-RUNWAY/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fei212304-hue/JACKY-RUNWAY.git"
+  },
   "license": "MIT",
   "scripts": {
     "dev": "vite --host 0.0.0.0",

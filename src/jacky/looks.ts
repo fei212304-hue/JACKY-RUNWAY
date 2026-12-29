@@ -4,7 +4,9 @@ export type Filter = "ALL" | Category;
 export interface Product {
   id: string;
   name: string;
+  /** Unit category shown as the small kicker in THE EDIT (OUTERWEAR / EYEWEAR / …). */
   kind: string;
+  /** Short, dot-separated editorial line, e.g. "Emerald styling · Mandarin collar". */
   description: string;
   price: number;
   sizes: string[];
@@ -17,6 +19,8 @@ export interface TurntableLook {
   title: string;
   category: Category;
   note: string;
+  /** AI walk film, white studio / alpha WebM. Falls back to the turntable when missing. */
+  videoUrl: string;
   /** Four normalized transparent 720×960 views: FRONT → SIDE → BACK → other SIDE. */
   views: { id: string; label: string; src: string; width: number }[];
   posterUrl: string;
@@ -31,13 +35,15 @@ export const CATEGORY_LABEL: Record<Filter, string> = {
   TAILORING: "TAILORING",
   CASUAL: "CASUAL",
 };
+export const DRAWER_NOTE = "4 considered pieces. One complete expression.";
+export const FOOTER_NOTE = "Considered design. Enduring materials.";
 
 const look = (
   id: string,
   index: number,
   title: string,
   category: Category,
-  note: string,
+  videoUrl: string,
   widths: [number, number, number],
   pieces: Omit<Product, "id" | "thumbnail">[],
 ): TurntableLook => ({
@@ -45,7 +51,8 @@ const look = (
   index,
   title,
   category,
-  note,
+  note: DRAWER_NOTE,
+  videoUrl,
   views: [
     { id: "front", label: "FRONT", src: `./jacky/looks/${id}/front.webp`, width: widths[0] },
     { id: "side", label: "SIDE", src: `./jacky/looks/${id}/side.webp`, width: widths[1] },
@@ -61,122 +68,122 @@ const look = (
 });
 
 export const LOOKS: TurntableLook[] = [
-  look("look-01", 1, "Gilded in Bloom", "EVENING", "A gold-threaded ceremony, carried by a painted fan.", [434, 377, 340], [
+  look("look-01", 1, "A gilded gesture", "EVENING", "./videos/look-01.webm", [434, 377, 340], [
     {
-      name: "Gilded Peony Gown",
-      kind: "THE GARMENT",
-      description: "Hand-loomed gold brocade with cranes and peonies, cut with a sculpted waist and a crimson-lined pleated train.",
-      price: 6880,
+      name: "The gold floral ensemble",
+      kind: "EVENING",
+      description: "Gold floral finish · Red inset",
+      price: 7000,
       sizes: ["XS", "S", "M", "L"],
     },
     {
-      name: "Peony Phoenix Fan",
-      kind: "THE ACCESSORY",
-      description: "A round silk fan painted with crane and peony, finished with a carved black handle and vermilion tassel.",
+      name: "The floral statement fan",
+      kind: "ACCESSORIES",
+      description: "Floral and crane motif · Red tassel",
       price: 980,
       sizes: ["ONE SIZE"],
     },
     {
-      name: "Vermilion Bead Strand",
-      kind: "THE JEWEL",
-      description: "Tiered cinnabar beads, a carved red bangle and a polished jade pendant — layered as one ornamental gesture.",
-      price: 660,
+      name: "The red beaded jewellery set",
+      kind: "JEWELLERY",
+      description: "Layered necklace · Earrings · Bracelet",
+      price: 1200,
       sizes: ["ONE SIZE"],
     },
     {
-      name: "Crimson Embroidered Slipper",
-      kind: "THE SHOE",
-      description: "Gold-threaded silk slippers peeking from beneath the train, lined in soft vermilion leather.",
-      price: 440,
+      name: "The crimson embroidered slipper",
+      kind: "FOOTWEAR",
+      description: "Embroidered silk · Low heel",
+      price: 1800,
       sizes: ["36", "37", "38", "39"],
     },
   ]),
-  look("look-02", 2, "Emerald in the Air", "OUTERWEAR", "Liquid green silk, a string of amber, and a quiet Hong Kong cool.", [361, 401, 335], [
+  look("look-02", 2, "Emerald in the air", "OUTERWEAR", "./videos/look-02.webm", [361, 401, 335], [
     {
-      name: "Emerald Silk Robe",
-      kind: "THE GARMENT",
-      description: "Marbled emerald silk falling from the shoulder into a sweeping layered hem, closed with traditional frog knots.",
-      price: 1880,
+      name: "The emerald draped ensemble",
+      kind: "OUTERWEAR",
+      description: "Emerald styling · Mandarin collar",
+      price: 4800,
       sizes: ["S", "M", "L", "XL"],
     },
     {
-      name: "Amber Prayer Beads",
-      kind: "THE ACCESSORY",
-      description: "Warm amber beads with a single jade orb, ending in a hand-knotted golden silk tassel.",
-      price: 388,
+      name: "The narrow-frame sunglasses",
+      kind: "EYEWEAR",
+      description: "Black frame · Dark lens styling",
+      price: 980,
       sizes: ["ONE SIZE"],
     },
     {
-      name: "Onyx Shutter Sunglasses",
-      kind: "THE EYEWEAR",
-      description: "Sculpted black frames with smoke lenses — a quiet wink of contemporary attitude against the classical robe.",
-      price: 168,
+      name: "The amber tassel charm",
+      kind: "ACCESSORIES",
+      description: "Amber-tone beads · Jade-tone detail",
+      price: 980,
       sizes: ["ONE SIZE"],
     },
     {
-      name: "Obsidian Leather Boot",
-      kind: "THE SHOE",
-      description: "Polished black leather with a softly squared toe and a modest stacked heel for an unhurried stride.",
-      price: 124,
+      name: "The black leather slip-on",
+      kind: "FOOTWEAR",
+      description: "Black finish · Minimal silhouette",
+      price: 1800,
       sizes: ["39", "40", "41", "42", "43"],
     },
   ]),
-  look("look-03", 3, "Crimson Nocturne", "EVENING", "Patent lacquer cut like lacquered sculpture, lit by one lantern.", [398, 354, 405], [
+  look("look-03", 3, "The scarlet hour", "EVENING", "./videos/look-03.webm", [398, 354, 405], [
     {
-      name: "Scarlet Lacquer Gown",
-      kind: "THE GARMENT",
-      description: "A molten patent finish with sculpted shoulders, a gathered waist and a train that pools like red ink.",
-      price: 5980,
+      name: "The scarlet lacquer gown",
+      kind: "EVENING",
+      description: "High lacquer finish · Sculpted shoulder",
+      price: 6980,
       sizes: ["XS", "S", "M", "L"],
     },
     {
-      name: "Palace Lantern Bag",
-      kind: "THE ACCESSORY",
-      description: "A miniature vermilion lantern with a warm inner glow, brass handle and long hand-knotted tassel.",
-      price: 880,
-      sizes: ["ONE SIZE"],
-    },
-    {
-      name: "Opera Gloves in Noir",
-      kind: "THE GLOVE",
-      description: "Elongated black satin gloves, ruched from the wrist to the elbow for a sharp note of theatre.",
-      price: 460,
+      name: "The opera gloves",
+      kind: "ACCESSORIES",
+      description: "Elongated satin · Noir",
+      price: 790,
       sizes: ["S", "M", "L"],
     },
     {
-      name: "Cinnabar Hairpin Set",
-      kind: "THE JEWEL",
-      description: "Red lacquer hairpins and swinging beaded tassels, arranged as a ceremonial crown.",
-      price: 520,
+      name: "The lacquer lantern",
+      kind: "ACCESSORIES",
+      description: "Vermilion lacquer · Brass handle",
+      price: 980,
+      sizes: ["ONE SIZE"],
+    },
+    {
+      name: "The lacquer hairpin set",
+      kind: "JEWELLERY",
+      description: "Red lacquer · Beaded tassel",
+      price: 920,
       sizes: ["ONE SIZE"],
     },
   ]),
-  look("look-04", 4, "A Study in Ink", "TAILORING", "Black jacquard at midnight, with one stroke of peacock teal.", [309, 281, 294], [
+  look("look-04", 4, "A study in ink", "TAILORING", "./videos/look-04.webm", [309, 281, 294], [
     {
-      name: "Obsidian Jacquard Suit",
-      kind: "THE GARMENT",
-      description: "Dark tonal blossoms woven into an oversized jacket and wide pleated trousers, fully lined in silk.",
-      price: 4880,
+      name: "The ink jacquard suit",
+      kind: "TAILORING",
+      description: "Tonal blossom weave · Silk lining",
+      price: 5880,
       sizes: ["S", "M", "L", "XL"],
     },
     {
-      name: "Peacock Silk Cravat",
-      kind: "THE ACCESSORY",
-      description: "A fluid peacock-teal silk tied high beneath the collar — the only jewel of colour in an ink-dark look.",
-      price: 520,
+      name: "The smoke-lens sunglasses",
+      kind: "EYEWEAR",
+      description: "Dark acetate · Smoke lens",
+      price: 680,
       sizes: ["ONE SIZE"],
     },
     {
-      name: "Jade Cloud Brooch",
-      kind: "THE JEWEL",
-      description: "A pale green cloud carved in jade, pinned to the left lapel with an aged silver setting.",
-      price: 780,
+      name: "The jade cloud brooch",
+      kind: "JEWELLERY",
+      description: "Pale jade · Aged silver setting",
+      price: 820,
       sizes: ["ONE SIZE"],
     },
     {
-      name: "Cognac Leather Satchel",
-      kind: "THE ACCESSORY",
-      description: "Vegetable-tanned cognac leather with a rolled top, aged brass clasp and hand-stitched edges.",
+      name: "The cognac leather satchel",
+      kind: "ACCESSORIES",
+      description: "Tanned leather · Brass clasp",
       price: 1280,
       sizes: ["ONE SIZE"],
     },
