@@ -21,6 +21,8 @@ export interface TurntableLook {
   note: string;
   /** AI walk film, white studio / alpha WebM. Falls back to the turntable when missing. */
   videoUrl: string;
+  /** Still drawn while the walk film buffers, so the stage is never blank on first paint. */
+  videoPosterUrl: string;
   /** Four normalized transparent 720×960 views: FRONT → SIDE → BACK → other SIDE. */
   views: { id: string; label: string; src: string; width: number }[];
   posterUrl: string;
@@ -53,6 +55,7 @@ const look = (
   category,
   note: DRAWER_NOTE,
   videoUrl,
+  videoPosterUrl: `./videos/${id}-poster.webp`,
   views: [
     { id: "front", label: "FRONT", src: `./jacky/looks/${id}/front.webp`, width: widths[0] },
     { id: "side", label: "SIDE", src: `./jacky/looks/${id}/side.webp`, width: widths[1] },

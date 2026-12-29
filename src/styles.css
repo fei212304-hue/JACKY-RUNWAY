@@ -120,7 +120,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:focus-wit
 .jr-vhit { display: block; width: 100%; height: 100%; cursor: pointer; }
 .jr-vhit:disabled { cursor: default; }
 .jr-vhit:focus-visible { outline: 1px solid rgba(17, 17, 17, 0.45); outline-offset: -4px; }
-.jr-video { width: 100%; height: 100%; object-fit: contain; object-position: center; pointer-events: none; }
+.jr-video, .jr-vposter { width: 100%; height: 100%; object-fit: contain; object-position: center; pointer-events: none; }
+.jr-vposter { position: absolute; inset: 0; }
 .jr-local-hit { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-items: center; background: transparent; }
 .jr-local-film { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; pointer-events: none; }
 
@@ -312,7 +313,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:focus-wit
 /* ───────────────────────────── responsive ───────────────────────────── */
 @media (min-width: 861px) {
   /* Match the reference framing: the walk film sits centre-right at ~62% of the viewport height. */
-  .jr-video { transform: translateX(8.5%) scale(0.72); transform-origin: 50% 50%; }
+  .jr-video, .jr-vposter { transform: translateX(8.5%) scale(0.72); transform-origin: 50% 50%; }
 }
 
 @media (max-width: 1100px) {
@@ -349,7 +350,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:focus-wit
   .jr-display { margin-top: 12px; font-size: clamp(36px, 10vw, 46px); line-height: 0.9; }
   .jr-hint { margin-top: 14px; font-size: 11px; line-height: 1.6; max-width: 250px; }
   .jr-stage { position: relative; inset: auto; order: 2; flex: 0 0 auto; width: 100%; height: clamp(214px, 34vh, 340px); }
-  .jr-video { object-fit: cover; object-position: 50% 50%; }
+  .jr-video, .jr-vposter { object-fit: cover; object-position: 50% 50%; }
   .jr-layer { top: 50%; left: 50%; height: min(44vh, 380px); max-height: 100%; }
   .jr-stage-caption { display: none; }
   .jr-current { position: static; order: 3; flex: 0 0 auto; padding: 2px 0 10px; margin-bottom: auto; }
