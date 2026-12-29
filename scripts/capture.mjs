@@ -46,33 +46,45 @@ async function shot(page, name, fullPage = false) {
   console.log(`✓ docs/${name} · ${Math.round((await stat(path)).size / 1024)} KB`);
 }
 async function loaded(page) {
-  await page.waitForSelector(".jr-tt-view.is-current");
-  await page.waitForFunction(() => [...document.querySelectorAll(".jr-tt-view")].every((image) => image.complete && image.naturalWidth > 0), null, { timeout: 15_000 });
+  await page.waitForSelector(".jr-vlayer .jr-video", { timeout: 30_000 });
+  await page.waitForFunction(() => {
+    const video = document.querySelector(".jr-vlayer.is-current video");
+    return video && video.readyState >= 2 && !video.paused;
+  }, null, { timeout: 30_000 });
+}
+
+/** Wait until the current walk film reaches the given second range (pose timing). */
+async function atFilmTime(page, from, to, timeout = 20_000) {
+  await page.waitForFunction(([min, max]) => {
+    const video = document.querySelector(".jr-vlayer.is-current video");
+    return !!video && video.readyState >= 2 && !video.paused && video.currentTime >= min && video.currentTime <= max;
+  }, [from, to], { timeout });
 }
 
 try {
-  // 1) RUNWAY hero — look 01, front / side / back turntable in a white void.
+  // 1) RUNWAY hero — look 01 has reached centre stage, 3/4 front, on the white runway.
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const page = await desktop.newPage();
   watch(page);
   await page.goto(preview.url, { waitUntil: "domcontentloaded" });
   await loaded(page);
-  await page.waitForTimeout(140);
+  await atFilmTime(page, 3.45, 4.15);
   await shot(page, "screenshot-runway.png");
 
   // 2) The handoff described in the reference: gold exits left, emerald enters right,
   //    and the editorial column has already changed to Look 02.
-  await page.waitForFunction(() => document.querySelector(".jr-count")?.textContent?.replace(/\s+/g, "").includes("02/04"), null, { timeout: 8000 });
+  await page.waitForFunction(() => document.querySelector(".jr-count")?.textContent?.replace(/\s+/g, "").includes("02/04"), null, { timeout: 20_000 });
   await page.waitForFunction(() => {
-    const layers = [...document.querySelectorAll(".jr-layer")];
-    const current = document.querySelector(".jr-layer.is-current");
-    return layers.length === 2 && current && parseFloat(current.style.opacity) >= 0.999;
-  }, null, { timeout: 3000 });
-  await page.waitForTimeout(70);
+    const layers = [...document.querySelectorAll(".jr-vlayer")];
+    if (layers.length !== 2) return false;
+    const current = layers.find((layer) => layer.classList.contains("is-current"))?.querySelector("video");
+    const leaving = layers.find((layer) => layer.classList.contains("is-leaving"))?.querySelector("video");
+    return !!current && !!leaving && current.readyState >= 2 && leaving.readyState >= 2 && current.currentTime >= 1.1 && leaving.currentTime >= 10.2 && leaving.currentTime <= 11.3;
+  }, null, { timeout: 8000 });
   await shot(page, "screenshot-handoff.png");
 
   // 3) THE EDIT — freeze the current look on click and shop four real pieces.
-  await page.locator(".jr-layer.is-current .jr-hit").dispatchEvent("click");
+  await page.locator(".jr-vlayer.is-current .jr-vhit").dispatchEvent("click");
   await page.waitForTimeout(750);
   await shot(page, "screenshot-edit-drawer.png");
   await page.locator(".jr-piece .jr-add").first().click();
@@ -113,7 +125,7 @@ try {
   watch(mobile);
   await mobile.goto(preview.url, { waitUntil: "domcontentloaded" });
   await loaded(mobile);
-  await mobile.waitForTimeout(420);
+  await atFilmTime(mobile, 3.45, 4.15);
   await shot(mobile, "screenshot-mobile.png");
   await mobileContext.close();
 
