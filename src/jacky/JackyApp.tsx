@@ -282,7 +282,12 @@ export default function JackyApp() {
               >
                 <video ref={videoRef} className="jr-local-film" src={localFilm.url} muted loop playsInline preload="auto" />
               </button>
-            ) : probe.ready === null ? null : frame.layers.map((layer) => {
+            ) : probe.ready === null ? (
+              // Probing the four films: show the first look's still so the stage is never empty.
+              <div className="jr-vstage-still" aria-hidden="true">
+                <img className="jr-vposter" src={currentLook.videoPosterUrl} alt="" draggable={false} fetchPriority="high" decoding="sync" />
+              </div>
+            ) : frame.layers.map((layer) => {
               const look = filtered[layer.index];
               if (!look) return null;
               const isCurrent = layer.zIndex === 2;
